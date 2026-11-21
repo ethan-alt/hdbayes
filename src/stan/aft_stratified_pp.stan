@@ -89,10 +89,18 @@ model {
 
   // power prior
   for( i in 1:n0_obs ){
-    target += a0s[ stratumID0_obs[i] ] * aft_model_obs_lpdf(y0_obs[i] | Eta0_obs[i, stratumID0_obs[i]], scaleVec[ stratumID0_obs[i] ], dist);
+    int k = stratumID0_obs[i];
+
+    if (a0s[k] > 0) {
+      target += a0s[k] * aft_model_obs_lpdf(y0_obs[i] | Eta0_obs[i, k], scaleVec[k], dist);
+    }
   }
   for( i in 1:n0_cen ){
-    target += a0s[ stratumID0_cen[i] ] * aft_model_cen_lpdf(y0_cen[i] | Eta0_cen[i, stratumID0_cen[i]], scaleVec[ stratumID0_cen[i] ], dist);
+    int k = stratumID0_cen[i];
+
+    if (a0s[k] > 0) {
+      target += a0s[k] * aft_model_cen_lpdf(y0_cen[i] | Eta0_cen[i, k], scaleVec[k], dist);
+    }
   }
 
   // current data likelihood

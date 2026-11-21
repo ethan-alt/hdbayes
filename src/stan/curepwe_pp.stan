@@ -69,9 +69,6 @@ parameters {
   vector<lower=0>[J]    lambda;        // the J hazards for each interval
   vector[p]             beta;          // regression coefficients
 }
-transformed parameters{
-  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
-}
 model {
   vector[n1]  eta        = X1 * beta;
   vector[n0]  eta0       = X0 * beta;
@@ -91,24 +88,26 @@ model {
   target += normal_lpdf(beta | beta_mean, beta_sd);
 
   // power prior
-  for ( i in 1:n0 ){
-    target += a0 * log_mix(
-      p_cured,
-      logcens0[i],
-      pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
-    );
+  if (a0 > 0) {
+    for (i in 1:n0) {
+      target += a0 * log_sum_exp(
+        log_inv_logit(logit_p_cured) + logcens0[i],
+        log1m_inv_logit(logit_p_cured) + pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
+      );
+    }
   }
 
   // current data likelihood
   for ( i in 1:n1 ){
-    target += log_mix(
-      p_cured,
-      logcens[i],
-      pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured) + logcens[i],
+      log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
     );
   }
 }
 generated quantities{
+  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
+
   vector[(get_loglik == 1) ? n1 : 0] log_lik; //to generate log likelihood matrices
   vector[n1]  eta        = X1 * beta;
   vector[J]   log_lambda = log(lambda);
@@ -116,10 +115,9 @@ generated quantities{
 
   if ( get_loglik == 1 ) {
     for( i in 1:n1 ){
-      log_lik[i] = log_mix(
-        p_cured,
-        logcens[i],
-        pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
+      log_lik[i] = log_sum_exp(
+        log_inv_logit(logit_p_cured) + logcens[i],
+        log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
       );
     }
   }

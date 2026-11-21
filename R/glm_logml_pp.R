@@ -97,7 +97,7 @@ glm.logml.pp = function(
     n                = stan.data$end_idx[1] ## current data sample size
     stan.data.post$n = n
     stan.data.post$y = stan.data$y[1:n]
-    stan.data.post$X = stan.data$X[1:n, ]
+    stan.data.post$X = stan.data$X[1:n, , drop = FALSE]
     stan.data.post$offs = stan.data$offs[1:n]
 
     attr(post.samples, 'data') = stan.data.post
@@ -119,12 +119,12 @@ glm.logml.pp = function(
   hist.stan.data$K         = K - 1
   n                        = stan.data$end_idx[1] ## current data sample size
   hist.stan.data$N         = stan.data$N - n
-  hist.stan.data$start_idx = stan.data$start_idx[-1] - n
-  hist.stan.data$end_idx   = stan.data$end_idx[-1] - n
-  hist.stan.data$y         = stan.data$y[-(1:n)]
-  hist.stan.data$X         = stan.data$X[-(1:n), ]
-  hist.stan.data$offs      = stan.data$offs[-(1:n)]
-  hist.stan.data$a0_vals   = a0_vals[-1]
+  hist.stan.data$start_idx = as.array(stan.data$start_idx[-1] - n)
+  hist.stan.data$end_idx   = as.array(stan.data$end_idx[-1] - n)
+  hist.stan.data$y         = as.array(stan.data$y[-(1:n)])
+  hist.stan.data$X         = stan.data$X[-(1:n), , drop = FALSE]
+  hist.stan.data$offs      = as.array(stan.data$offs[-(1:n)])
+  hist.stan.data$a0_vals   = as.array(a0_vals[-1])
   hist.stan.data$get_loglik = 0
 
   ## fit PP using historical data sets

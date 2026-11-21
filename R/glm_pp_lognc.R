@@ -82,10 +82,14 @@ glm.pp.lognc = function(
         dnorm(dispersion, mean = data$disp_mean, sd = data$disp_sd, log = T) - data$lognc_disp
     }
     data_lp = as.numeric( data$a0_vals %*% sapply(1:data$K, function(k){
+      if (data$a0_vals[k] == 0) {
+        return(0)
+      }
+
       start.idx = data$start_idx[k]
       end.idx   = data$end_idx[k]
       y         = data$y[ start.idx:end.idx ]
-      X         = data$X[ start.idx:end.idx, ]
+      X         = data$X[ start.idx:end.idx, , drop = FALSE]
       offs      = data$offs[ start.idx:end.idx ]
       glm_lp(y, beta, X, dist, link, offs, dispersion)
     }) )

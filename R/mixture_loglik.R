@@ -5,6 +5,11 @@
 #' @noRd
 log_sum_exp = function(x){
   x_max = max(x)
+
+  if (is.na(x_max) || is.infinite(x_max)) {
+    return(x_max)
+  }
+
   x_max + log( sum(exp(x - x_max)) )
 }
 
@@ -177,19 +182,23 @@ invgauss_glm_mixture_contrib = function(y, X, beta, disp, log_probs, link, offs)
 #' @param log_probs vector of log of component probabilities
 #' @noRd
 glm_mixture_contrib = function(y, beta, disp, log_probs, X, dist, link, offs) {
+  y = as.numeric(y)
+
   if (dist == 1) {     # Bernoulli
-    return( bernoulli_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs) )
+    contrib = bernoulli_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs)
   }else if (dist == 2) {  # Poisson
-    return( poisson_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs) )
+    contrib = poisson_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs)
   }else if (dist == 3) {  # Normal
-    return( normal_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs) )
+    contrib = normal_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs)
   }else if (dist == 4) { # Gamma
-    return( gamma_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs) )
+    contrib = gamma_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs)
   }else if (dist == 5) { # Inverse-Gaussian
-    return( invgauss_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs) )
+    contrib = invgauss_glm_mixture_contrib(y, X, beta, disp, log_probs, link, offs)
   }else{
     stop("Distribution not supported")
   }
+
+  return( matrix(contrib, nrow = length(y), ncol = length(log_probs)) )
 }
 
 #' compute the log likelihood for a mixture of GLMs

@@ -157,7 +157,7 @@ pwe.leap.lognc = function(
         log_probs[k] + pwe_lpdf(data$y0, 0, lambdaMat[, k], data$breaks, data$intindx0, data$J, data$death_ind0)
       })
     }
-    contribs = as.matrix(contribs, ncol = K)
+    contribs = matrix(contribs, nrow = data$n0, ncol = K)
     data_lp  = apply(contribs, 1, log_sum_exp)
     data_lp  = sum( data_lp )
 

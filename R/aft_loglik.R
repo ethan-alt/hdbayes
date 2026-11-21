@@ -38,6 +38,11 @@ log_pgumbel <- function(x, mu = 0, sigma = 1) {
 #' @param dist       integer giving distribution
 #' @noRd
 aft_model_lp = function(y_obs, y_cen, eta_obs, eta_cen, scale, dist) {
+  y_obs   = as.numeric(y_obs)
+  y_cen   = as.numeric(y_cen)
+  eta_obs = as.numeric(eta_obs)
+  eta_cen = as.numeric(eta_cen)
+
   # Compute likelihood
   if ( dist == 1 ) { # log-normal
     loglik = sum( stats::dnorm(y_obs, mean = eta_obs, sd = scale, log = T) ) + # uncensored data

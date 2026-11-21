@@ -80,16 +80,16 @@ pwe.commensurate.lognc = function(
   J        = stan.data$J
 
   if( !is.prior ){
-    oldnames = c(paste0("beta[", 1:p, "]"), paste0("beta0[", 1:p, "]"),
+    oldnames = c(sprintf("beta[%d]", seq_len(p)), sprintf("beta0[%d]", seq_len(p)),
                  paste0("lambda[", 1:J, "]"), paste0("lambda0[", 1:J, "]"))
-    newnames = c(colnames(X0), paste0(colnames(X0), '_hist'),
+    newnames = c(colnames(X0), sprintf("%s_hist", colnames(X0)),
                  paste0("basehaz[", 1:J, "]"), paste0("basehaz_hist[", 1:J, "]"))
     colnames(d)[colnames(d) %in% newnames] = oldnames
   }else{
-    oldnames = c(paste0("beta[", 1:p, "]"), paste0("beta0[", 1:p, "]"),
+    oldnames = c(sprintf("beta[%d]", seq_len(p)), sprintf("beta0[%d]", seq_len(p)),
                  paste0("lambda0[", 1:J, "]"))
   }
-  oldnames = c(oldnames, paste0("comm_prec[", 1:p,"]"))
+  oldnames = c(oldnames, sprintf("comm_prec[%d]", seq_len(p)))
   d = d[, oldnames, drop=F]
 
   ## compute log normalizing constants for half-normal priors
@@ -101,10 +101,10 @@ pwe.commensurate.lognc = function(
   ## estimate log normalizing constant
   log_density = function(pars, data){
     p          = data$p
-    beta       = as.numeric( pars[paste0("beta[", 1:p,"]")] )
-    beta0      = as.numeric( pars[paste0("beta0[", 1:p,"]")] )
+    beta       = as.numeric( pars[sprintf("beta[%d]", seq_len(p))] )
+    beta0      = as.numeric( pars[sprintf("beta0[%d]", seq_len(p))] )
     lambda0    = as.numeric( pars[paste0("lambda0[", 1:data$J,"]")] )
-    comm_prec  = as.numeric( pars[paste0("comm_prec[", 1:p,"]")] )
+    comm_prec  = as.numeric( pars[sprintf("comm_prec[%d]", seq_len(p))] )
     comm_sd    = 1/sqrt(comm_prec)
 
     ## prior on beta0 and beta
@@ -115,12 +115,12 @@ pwe.commensurate.lognc = function(
     prior_lp   = prior_lp + sum( dnorm(lambda0, mean = data$hazard_mean, sd = data$hazard_sd, log = T) ) - data$lognc_hazard
 
     ## spike and slab prior on commensurability
-    prior_lp   = prior_lp + sum( sapply(1:p, function(i){
+    prior_lp   = prior_lp + sum( vapply(seq_len(p), function(i){
       p_spike    = data$p_spike
       spike_lp   = dnorm(comm_prec[i], mean = data$mu_spike, sd = data$sigma_spike, log = T) - data$lognc_spike
       slab_lp    = dnorm(comm_prec[i], mean = data$mu_slab, sd = data$sigma_slab, log = T) - data$lognc_slab
       log_sum_exp( c( log(p_spike) + spike_lp, log1p(-p_spike) + slab_lp ) )
-    }) )
+    }, numeric(1)) )
 
     eta0    = data$X0 %*% beta0
     data_lp = sum( pwe_lpdf(data$y0, eta0, lambda0, data$breaks, data$intindx0, data$J, data$death_ind0) )

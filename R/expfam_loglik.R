@@ -57,7 +57,8 @@ bernoulli_glm_lp = function(y, beta, X, link, offs, phi = 1) {
   if ( link != 3 ){
     theta = binomial('logit')$linkfun( get_lp2mean(theta, link) )
   }
-  return( sum( y*theta - log1p(exp(theta)) ) )
+  # log1p_exp() is defined in mixture_loglik.R
+  return( sum( y*theta - log1p_exp(theta) ) )
 }
 
 #' compute log density for poisson GLM
@@ -128,6 +129,9 @@ invgauss_glm_lp = function(y, beta, X, link, offs, phi) {
 #' @param phi  dispersion parameter
 #' @noRd
 glm_lp = function(y, beta, X, dist, link, offs, phi) {
+  y    = as.numeric(y)
+  offs = as.numeric(offs)
+
   # Compute likelihood
   if (dist == 1) {     # Bernoulli
     return( bernoulli_glm_lp(y, beta, X, link, offs, phi) )

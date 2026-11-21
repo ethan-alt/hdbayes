@@ -145,7 +145,6 @@ parameters {
   real<lower=logit_a0_lower,upper=logit_a0_upper> logit_a0;
 }
 transformed parameters {
-  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
   real<lower=a0_lower,upper=a0_upper> a0 = inv_logit(logit_a0);
 }
 model {
@@ -171,19 +170,17 @@ model {
 
   // power prior
   for ( i in 1:n0 ){
-    target += a0 * log_mix(
-      p_cured,
-      logcens0[i],
-      pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
+    target += a0 * log_sum_exp(
+      log_inv_logit(logit_p_cured) + logcens0[i],
+      log1m_inv_logit(logit_p_cured) + pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
     );
   }
 
   // current data likelihood
   for ( i in 1:n1 ){
-    target += log_mix(
-      p_cured,
-      logcens[i],
-      pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured) + logcens[i],
+      log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
     );
   }
 
@@ -191,6 +188,8 @@ model {
   target += -pp_lognc(a0, a0_lognc, lognc);
 }
 generated quantities{
+  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
+
   vector[(get_loglik == 1) ? n1 : 0] log_lik; //to generate log likelihood matrices
   vector[n1]  eta        = X1 * beta;
   vector[J]   log_lambda = log(lambda);
@@ -198,10 +197,9 @@ generated quantities{
 
   if ( get_loglik == 1 ) {
     for( i in 1:n1 ){
-      log_lik[i] = log_mix(
-        p_cured,
-        logcens[i],
-        pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
+      log_lik[i] = log_sum_exp(
+        log_inv_logit(logit_p_cured) + logcens[i],
+        log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
       );
     }
   }

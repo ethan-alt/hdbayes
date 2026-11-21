@@ -26,9 +26,9 @@
 #' @param data.list         a list of `data.frame`s. The first element in the list is the current data, and the rest
 #'                          are the historical data sets. For fitting piecewise exponential (PWE) models, all historical
 #'                          data sets will be stacked into one historical data set.
-#' @param breaks            a numeric vector specifying the time points that define the boundaries of the piecewise
-#'                          intervals. The values should be in ascending order, with the final value being greater than
-#'                          or equal to the maximum observed time.
+#' @param breaks            a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+#'                          must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+#'                          time. All boundaries must be finite except the last, which may be `Inf`.
 #' @param beta0.mean        a scalar or a vector whose dimension is equal to the number of regression coefficients
 #'                          giving the mean parameters for the prior on the historical data regression coefficients. If a
 #'                          scalar is provided, `beta0.mean` will be a vector of repeated elements of the given scalar.
@@ -154,9 +154,9 @@ pwe.commensurate = function(
   p        = standat$p
   X1       = standat$X1
   J        = standat$J
-  oldnames = c(paste0("beta[", 1:p, "]"), paste0("beta0[", 1:p, "]"),
+  oldnames = c(sprintf("beta[%d]", seq_len(p)), sprintf("beta0[%d]", seq_len(p)),
                paste0("lambda[", 1:J, "]"), paste0("lambda0[", 1:J, "]"))
-  newnames = c(colnames(X1), paste0(colnames(X1), '_hist'),
+  newnames = c(colnames(X1), sprintf("%s_hist", colnames(X1)),
                paste0("basehaz[", 1:J, "]"), paste0("basehaz_hist[", 1:J, "]"))
 
   ## reorder parameters so that regression coefficients appear at the top

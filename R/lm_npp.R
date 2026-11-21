@@ -151,21 +151,21 @@ lm.npp = function(
   standat = list(
     'K'               = K, # number of historical data sets
     'n'               = num.obs[1], # current data sample size
-    'n0s'             = num.obs[-1],
+    'n0s'             = as.array(num.obs[-1]),
     'p'               = p,
-    'y'               = y_offset[start.index[1]:end.index[1]], # current data outcome after adjusting for offsets
-    'X'               = X[start.index[1]:end.index[1], ], # current data design matrix
+    'y'               = as.array(y_offset[start.index[1]:end.index[1]]), # current data outcome after adjusting for offsets
+    'X'               = X[start.index[1]:end.index[1], , drop = FALSE], # current data design matrix
     "hist_prec"       = hist.prec,
     "hist_mle"        = hist.mle,
-    "sumy0sq"         = sumy0sq,
-    'mean_beta'       = beta.mean,
+    "sumy0sq"         = as.array(sumy0sq),
+    'mean_beta'       = as.array(beta.mean),
     'cov_beta'        = beta.cov,
     'sigmasq_shape'   = sigmasq.shape,
     'sigmasq_scale'   = sigmasq.scale,
     'a0_shape1'       = a0.shape1,
     'a0_shape2'       = a0.shape2,
-    'a0_lower'        = a0.lower,
-    'a0_upper'        = a0.upper
+    'a0_lower'        = as.array(a0.lower),
+    'a0_upper'        = as.array(a0.upper)
   )
 
   lm_npp     = instantiate::stan_package_model(

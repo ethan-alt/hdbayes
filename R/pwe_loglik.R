@@ -9,6 +9,13 @@
 #' @param death_ind event indicator (1 = event; 0 = censored)
 #' @noRd
 pwe_lpdf = function(y, eta, lambda, breaks, j, J, death_ind) {
+  y         = as.numeric(y)
+  eta       = as.numeric(eta)
+  lambda    = as.numeric(lambda)
+  breaks    = as.numeric(breaks)
+  j         = as.integer(j)
+  death_ind = as.integer(death_ind)
+
   # Get hazard corresponding to failure / censoring time
   lambda_j = lambda[j]
 

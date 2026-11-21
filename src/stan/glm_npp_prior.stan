@@ -108,11 +108,16 @@ parameters {
 model {
   target += normal_lpdf(beta|beta_mean, beta_sd);
   if ( dist <= 2 ) {
-    target += a0 * glm_lp(y0, beta, 1.0, X0, dist, link, offs0);   // historical data likelihood
+    if (a0 > 0) {
+      target += a0 * glm_lp(y0, beta, 1.0, X0, dist, link, offs0);   // historical data likelihood
+    }
   }
   else {
     target += normal_lpdf(dispersion | disp_mean, disp_sd) - lognc_disp; // prior for dispersion
-    target += a0 * glm_lp(y0, beta, dispersion[1], X0, dist, link, offs0); // historical data likelihood
+
+    if (a0 > 0) {
+      target += a0 * glm_lp(y0, beta, dispersion[1], X0, dist, link, offs0); // historical data likelihood
+    }
   }
 }
 

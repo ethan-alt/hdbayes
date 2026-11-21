@@ -100,14 +100,18 @@ pwe.pp.lognc = function(
 
     if( p > 0 ){
       beta     = as.numeric( pars[paste0("beta[", 1:p,"]")] )
-      prior_lp   = sum( dnorm(beta, mean = data$beta_mean, sd = data$beta_sd, log = T) ) +
+      prior_lp = sum( dnorm(beta, mean = data$beta_mean, sd = data$beta_sd, log = T) ) +
         sum( dnorm(lambda, mean = data$hazard_mean, sd = data$hazard_sd, log = T) ) - data$lognc_hazard
-      eta0    = data$X0 %*% beta
-      data_lp = data$a0 * sum( pwe_lpdf(data$y0, eta0, lambda, data$breaks, data$intindx0, data$J, data$death_ind0) )
 
     }else{
       prior_lp = sum( dnorm(lambda, mean = data$hazard_mean, sd = data$hazard_sd, log = T) ) - data$lognc_hazard
-      data_lp  = data$a0 * sum( pwe_lpdf(data$y0, 0, lambda, data$breaks, data$intindx0, data$J, data$death_ind0) )
+    }
+
+    data_lp = 0
+
+    if( data$a0 > 0 ){
+      eta0    = if (p > 0) data$X0 %*% beta else 0
+      data_lp = data$a0 * sum( pwe_lpdf(data$y0, eta0, lambda, data$breaks, data$intindx0, data$J, data$death_ind0) )
     }
 
     if( !data$is_prior ){

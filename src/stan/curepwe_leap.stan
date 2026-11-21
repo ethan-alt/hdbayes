@@ -106,10 +106,6 @@ parameters {
   simplex[K-1]          delta_raw;
   real<lower=logit_gamma_lower,upper=logit_gamma_upper> logit_gamma; // logit of probability of being exchangeable
 }
-transformed parameters{
-  real<lower=0,upper=1> p_cured  = inv_logit(logit_p_cured); // proportion of cured individuals for current data model
-  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
-}
 model {
   vector[n1]    eta           = X1 * betaMat[, 1];
   matrix[n0, K] eta0Mat       = X0 * betaMat;
@@ -135,19 +131,17 @@ model {
   // historical data likelihood
   // \pi_0 * (1 - event indicator) + (1 - \pi_0) * \sum_{k = 1}^{K} {probability of being in component k * PWE model likelihood for component k}
   for ( i in 1:n0 ){
-    target += log_mix(
-      p_cured0,
-      logcens0[i],
-      pwe_mixture_lpdf(y0[i] | eta0Mat[i, ], lambdaMat, log_lambdaMat, breaks, intindx0[i], death_ind0[i], cumblhazMat, logprobs)
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured0) + logcens0[i],
+      log1m_inv_logit(logit_p_cured0) + pwe_mixture_lpdf(y0[i] | eta0Mat[i, ], lambdaMat, log_lambdaMat, breaks, intindx0[i], death_ind0[i], cumblhazMat, logprobs)
     );
   }
 
   // current data likelihood
   for ( i in 1:n1 ){
-    target += log_mix(
-      p_cured,
-      logcens[i],
-      pwe_lpdf(y1[i] | eta[i], lambdaMat[, 1], log_lambdaMat[, 1], breaks, intindx[i], death_ind[i], cumblhazMat[, 1])
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured) + logcens[i],
+      log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambdaMat[, 1], log_lambdaMat[, 1], breaks, intindx[i], death_ind[i], cumblhazMat[, 1])
     );
   }
 
@@ -159,6 +153,9 @@ model {
     target += dirichlet_lpdf(delta_raw | conc_delta);
 }
 generated quantities{
+  real<lower=0,upper=1> p_cured  = inv_logit(logit_p_cured); // proportion of cured individuals for current data model
+  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
+
   vector[(get_loglik == 1) ? n1 : 0] log_lik; //to generate log likelihood matrices
   vector[p]   beta       = betaMat[, 1];
   vector[J]   lambda     = lambdaMat[, 1];
@@ -174,10 +171,9 @@ generated quantities{
 
   if ( get_loglik == 1 ) {
     for( i in 1:n1 ){
-      log_lik[i] = log_mix(
-        p_cured,
-        logcens[i],
-        pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
+      log_lik[i] = log_sum_exp(
+        log_inv_logit(logit_p_cured) + logcens[i],
+        log1m_inv_logit(logit_p_cured) + pwe_lpdf(y1[i] | eta[i], lambda, log_lambda, breaks, intindx[i], death_ind[i], cumblhaz)
       );
     }
   }

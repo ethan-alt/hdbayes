@@ -95,9 +95,6 @@ parameters {
   simplex[K-1]          delta_raw;
   real<lower=logit_gamma_lower,upper=logit_gamma_upper> logit_gamma; // logit of probability of being exchangeable
 }
-transformed parameters{
-  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
-}
 model {
   matrix[n0, K] eta0Mat       = X0 * betaMat;
   matrix[J,K]   log_lambdaMat = log(lambdaMat);
@@ -121,10 +118,9 @@ model {
   // historical data likelihood
   // \pi_0 * (1 - event indicator) + (1 - \pi_0) * \sum_{k = 1}^{K} {probability of being in component k * PWE model likelihood for component k}
   for ( i in 1:n0 ){
-    target += log_mix(
-      p_cured0,
-      logcens0[i],
-      pwe_mixture_lpdf(y0[i] | eta0Mat[i, ], lambdaMat, log_lambdaMat, breaks, intindx0[i], death_ind0[i], cumblhazMat, logprobs)
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured0) + logcens0[i],
+      log1m_inv_logit(logit_p_cured0) + pwe_mixture_lpdf(y0[i] | eta0Mat[i, ], lambdaMat, log_lambdaMat, breaks, intindx0[i], death_ind0[i], cumblhazMat, logprobs)
     );
   }
 
@@ -135,4 +131,6 @@ model {
   if (K_gt_2)
     target += dirichlet_lpdf(delta_raw | conc_delta);
 }
-
+generated quantities{
+  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
+}

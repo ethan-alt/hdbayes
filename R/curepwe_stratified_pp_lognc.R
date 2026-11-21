@@ -129,27 +129,37 @@ curepwe.stratified.pp.lognc = function(
           sum(dnorm(lambda[, k], mean = data$hazard_mean, sd = data$hazard_sd, log = T)) - data$lognc_hazard
       }) )
       Eta0       = data$X0 %*% beta
-      data_lp    = sapply(1:data$n0, function(i){
-        a0s[ stratumID0[i] ] * log_sum_exp(
-          c(log_probs[1, stratumID0[i]] + log(1 - data$death_ind0[i]),
-            log_probs[2, stratumID0[i]] +
-              pwe_lpdf(y0[i], Eta0[i, stratumID0[i]], lambda[, stratumID0[i]], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
+      data_lp    = vapply(seq_len(data$n0), function(i){
+        k = stratumID0[i]
+
+        if (a0s[k] == 0) {
+          return(0)
+        }
+
+        a0s[k] * log_sum_exp(
+          c(log_probs[1, k] + log(1 - data$death_ind0[i]),
+            log_probs[2, k] + pwe_lpdf(y0[i], Eta0[i, k], lambda[, k], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
           )
         )
-      })
+      }, numeric(1))
 
     }else{
       prior_lp   = prior_lp + sum( sapply(1:K, function(k){
         sum(dnorm(lambda[, k], mean = data$hazard_mean, sd = data$hazard_sd, log = T)) - data$lognc_hazard
       }) )
-      data_lp    = sapply(1:data$n0, function(i){
-        a0s[ stratumID0[i] ] * log_sum_exp(
-          c(log_probs[1, stratumID0[i]] + log(1 - data$death_ind0[i]),
-            log_probs[2, stratumID0[i]] +
-              pwe_lpdf(y0[i], 0, lambda[, stratumID0[i]], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
+      data_lp    = vapply(seq_len(data$n0), function(i){
+        k = stratumID0[i]
+
+        if (a0s[k] == 0) {
+          return(0)
+        }
+
+        a0s[k] * log_sum_exp(
+          c(log_probs[1, k] + log(1 - data$death_ind0[i]),
+            log_probs[2, k] + pwe_lpdf(y0[i], 0, lambda[, k], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
           )
         )
-      })
+      }, numeric(1))
     }
 
     data_lp    = sum(data_lp)

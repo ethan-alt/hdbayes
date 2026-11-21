@@ -77,17 +77,17 @@ curepwe.bhm.lognc = function(
   J        = stan.data$J
 
   if( is.prior ){
-    oldnames = c(paste0("lambda0[", 1:J, "]"), paste0('beta0_raw[', 1:p, ']'),
+    oldnames = c(paste0("lambda0[", 1:J, "]"), sprintf("beta0_raw[%d]", seq_len(p)),
                  "logit_p_cured0")
   }else{
     oldnames = c(paste0("lambda[", 1:J, "]"), paste0("lambda0[", 1:J, "]"))
     newnames = c(paste0("basehaz[", 1:J, "]"), paste0("basehaz_hist[", 1:J, "]"))
     colnames(d)[colnames(d) %in% newnames] = oldnames
 
-    oldnames = c(oldnames, paste0('beta_raw[', 1:p, ']'), paste0('beta0_raw[', 1:p, ']'),
+    oldnames = c(oldnames, sprintf("beta_raw[%d]", seq_len(p)), sprintf("beta0_raw[%d]", seq_len(p)),
                  "logit_p_cured", "logit_p_cured0")
   }
-  oldnames = c(oldnames, paste0('beta_mean[', 1:p, ']'), paste0('beta_sd[', 1:p, ']'))
+  oldnames = c(oldnames, sprintf("beta_mean[%d]", seq_len(p)), sprintf("beta_sd[%d]", seq_len(p)))
   d = d[, oldnames, drop=F]
 
   ## compute log normalizing constants for half-normal priors
@@ -98,9 +98,9 @@ curepwe.bhm.lognc = function(
   ## log of the unnormalized posterior density function
   log_density = function(pars, data){
     p          = data$p
-    beta0_raw  = as.numeric( pars[paste0('beta0_raw[', 1:p, ']')] )
-    beta_mean  = as.numeric( pars[paste0('beta_mean[', 1:p, ']')] )
-    beta_sd    = as.numeric( pars[paste0('beta_sd[', 1:p, ']')] )
+    beta0_raw  = as.numeric( pars[sprintf("beta0_raw[%d]", seq_len(p))] )
+    beta_mean  = as.numeric( pars[sprintf("beta_mean[%d]", seq_len(p))] )
+    beta_sd    = as.numeric( pars[sprintf("beta_sd[%d]", seq_len(p))] )
     lambda0    = as.numeric( pars[paste0("lambda0[", 1:data$J,"]")] )
 
     logit_p_cured0 = as.numeric( pars[["logit_p_cured0"]] )
@@ -125,7 +125,7 @@ curepwe.bhm.lognc = function(
     data_lp    = sum( apply(contribs0, 1, log_sum_exp) )
 
     if( !data$is_prior ){
-      beta_raw   = as.numeric( pars[paste0('beta_raw[', 1:p, ']')] )
+      beta_raw   = as.numeric( pars[sprintf("beta_raw[%d]", seq_len(p))] )
       lambda     = as.numeric( pars[paste0("lambda[", 1:data$J,"]")] )
 
       logit_p_cured = as.numeric( pars[["logit_p_cured"]] )

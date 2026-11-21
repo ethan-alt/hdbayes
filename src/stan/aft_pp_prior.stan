@@ -56,6 +56,8 @@ model {
   target += normal_lpdf( beta | beta_mean, beta_sd );
 
   // power prior
-  target += a0 * aft_model_lp(y0_obs, y0_cen, eta0_obs, eta0_cen, scale, dist);
+  if ( a0 > 0 ) {
+    target += a0 * aft_model_lp(y0_obs, y0_cen, eta0_obs, eta0_cen, scale, dist);
+  }
 }
 

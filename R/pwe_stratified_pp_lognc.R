@@ -117,22 +117,30 @@ pwe.stratified.pp.lognc = function(
           sum(dnorm(lambda[, k], mean = data$hazard_mean, sd = data$hazard_sd, log = T)) - data$lognc_hazard
       }) )
       Eta0       = data$X0 %*% beta
-      data_lp    = sapply(1:data$n0, function(i){
-        a0s[ stratumID0[i] ] * pwe_lpdf(y0[i], Eta0[i, stratumID0[i]], lambda[, stratumID0[i]],
-                                        data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
-      })
+      data_lp    = vapply(seq_len(data$n0), function(i){
+        k = stratumID0[i]
+        if( a0s[k] == 0){
+          return(0)
+        }
+
+        a0s[k] * pwe_lpdf(y0[i], Eta0[i, k], lambda[, k], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
+      }, numeric(1))
 
     }else{
       prior_lp   = sum( sapply(1:K, function(k){
         sum(dnorm(lambda[, k], mean = data$hazard_mean, sd = data$hazard_sd, log = T)) - data$lognc_hazard
       }) )
-      data_lp    = sapply(1:data$n0, function(i){
-        a0s[ stratumID0[i] ] * pwe_lpdf(y0[i], 0, lambda[, stratumID0[i]],
-                                        data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
-      })
+      data_lp    = vapply(seq_len(data$n0), function(i){
+        k = stratumID0[i]
+        if( a0s[k] == 0){
+          return(0)
+        }
+
+        a0s[k] * pwe_lpdf(y0[i], 0, lambda[, k], data$breaks, data$intindx0[i], data$J, data$death_ind0[i])
+      }, numeric(1))
     }
 
-    data_lp    = sum(data_lp)
+    data_lp     = sum(data_lp)
 
     if( !data$is_prior ){
       stratumID = data$stratumID

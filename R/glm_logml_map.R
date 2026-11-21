@@ -95,13 +95,13 @@ glm.logml.map = function(
   hist.stan.data$K         = K - 1
   n                        = stan.data$end_idx[1] ## current data sample size
   hist.stan.data$N         = stan.data$N - n
-  hist.stan.data$start_idx = stan.data$start_idx[-1] - n
-  hist.stan.data$end_idx   = stan.data$end_idx[-1] - n
-  hist.stan.data$y         = stan.data$y[-(1:n)]
-  hist.stan.data$X         = stan.data$X[-(1:n), ]
-  hist.stan.data$disp_mean = stan.data$disp_mean[-1]
-  hist.stan.data$disp_sd   = stan.data$disp_sd[-1]
-  hist.stan.data$offs      = stan.data$offs[-(1:n)]
+  hist.stan.data$start_idx = as.array(stan.data$start_idx[-1] - n)
+  hist.stan.data$end_idx   = as.array(stan.data$end_idx[-1] - n)
+  hist.stan.data$y         = as.array(stan.data$y[-(1:n)])
+  hist.stan.data$X         = stan.data$X[-(1:n), , drop = FALSE]
+  hist.stan.data$disp_mean = as.array(stan.data$disp_mean[-1])
+  hist.stan.data$disp_sd   = as.array(stan.data$disp_sd[-1])
+  hist.stan.data$offs      = as.array(stan.data$offs[-(1:n)])
   hist.stan.data$get_loglik = 0
 
   ## fit BHM using historical data sets

@@ -116,10 +116,13 @@ curepwe.pp.lognc = function(
       eta0      = 0
     }
 
-    contribs0 = cbind(log_p_cured + log(1 - data$death_ind0),
-                      log1m_p_cured + pwe_lpdf(data$y0, eta0, lambda, data$breaks, data$intindx0, data$J, data$death_ind0))
-    data_lp   = apply(contribs0, 1, log_sum_exp)
-    data_lp   = data$a0 * sum( data_lp )
+    data_lp   = 0
+    if( data$a0 > 0 ){
+      contribs0 = cbind(log_p_cured + log(1 - data$death_ind0),
+                        log1m_p_cured + pwe_lpdf(data$y0, eta0, lambda, data$breaks, data$intindx0, data$J, data$death_ind0))
+      data_lp   = apply(contribs0, 1, log_sum_exp)
+      data_lp   = data$a0 * sum( data_lp )
+    }
 
     if( !data$is_prior ){
       if( p > 0 ){

@@ -105,14 +105,23 @@ aft.stratified.pp.lognc = function(
     y0_cen         = data$y0_cen
     a0s            = data$a0s
 
-    eta0_obs = sapply(1:length(stratumID0_obs), function(i){
+    eta0_obs = vapply(seq_along(stratumID0_obs), function(i) {
       Eta0_obs[i, stratumID0_obs[i]]
-    })
-    eta0_cen = sapply(1:length(stratumID0_cen), function(i){
+    }, numeric(1))
+    eta0_cen = vapply(seq_along(stratumID0_cen), function(i){
       Eta0_cen[i, stratumID0_cen[i]]
-    })
-    data_lp = sum( a0s[stratumID0_obs] * aft_model_obs_lpdf(y0_obs, eta0_obs, scale[stratumID0_obs], data$dist) ) +
-      sum( a0s[stratumID0_cen] * aft_model_cen_lpdf(y0_cen, eta0_cen, scale[stratumID0_cen], data$dist) )
+    }, numeric(1))
+
+    idx0_obs = which(a0s[stratumID0_obs] > 0)
+    idx0_cen = which(a0s[stratumID0_cen] > 0)
+    id0_obs  = stratumID0_obs[idx0_obs]
+    id0_cen  = stratumID0_cen[idx0_cen]
+
+    data_lp = sum(
+      a0s[id0_obs] * aft_model_obs_lpdf(y0_obs[idx0_obs], eta0_obs[idx0_obs], scale[id0_obs], data$dist)
+    ) + sum(
+      a0s[id0_cen] * aft_model_cen_lpdf(y0_cen[idx0_cen], eta0_cen[idx0_cen], scale[id0_cen], data$dist)
+    )
 
     if( !data$is_prior ){
       Eta_obs        = data$X_obs %*% beta
@@ -122,12 +131,12 @@ aft.stratified.pp.lognc = function(
       y_obs          = data$y_obs
       y_cen          = data$y_cen
 
-      eta_obs        = sapply(1:length(stratumID_obs), function(i){
+      eta_obs        = vapply(seq_along(stratumID_obs), function(i){
         Eta_obs[i, stratumID_obs[i]]
-      })
-      eta_cen        = sapply(1:length(stratumID_cen), function(i){
+      }, numeric(1))
+      eta_cen        = vapply(seq_along(stratumID_cen), function(i){
         Eta_cen[i, stratumID_cen[i]]
-      })
+      }, numeric(1))
       data_lp        = data_lp + sum( aft_model_obs_lpdf(y_obs, eta_obs, scale[stratumID_obs], data$dist) ) +
         sum( aft_model_cen_lpdf(y_cen, eta_cen, scale[stratumID_cen], data$dist) )
     }

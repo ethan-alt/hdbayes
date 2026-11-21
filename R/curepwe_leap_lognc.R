@@ -168,7 +168,7 @@ curepwe.leap.lognc = function(
         log_probs[k] + pwe_lpdf(data$y0, 0, lambdaMat[, k], data$breaks, data$intindx0, data$J, data$death_ind0)
       })
     }
-    contribs0   = as.matrix(contribs0, ncol = K)
+    contribs0   = matrix(contribs0, nrow = data$n0, ncol = K)
     noncured_lp = apply(contribs0, 1, log_sum_exp)
     data_lp     = cbind(log_p_cured0 + log(1 - data$death_ind0),
                         log1m_p_cured0 + noncured_lp)

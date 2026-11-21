@@ -33,9 +33,9 @@
 #'                          constant has been evaluated.
 #' @param lognc             a vector giving the logarithm of the normalizing constant (as estimated by [pwe.npp.lognc()] for
 #'                          each value of `a0.lognc` using the historical data set.
-#' @param breaks            a numeric vector specifying the time points that define the boundaries of the piecewise
-#'                          intervals. The values should be in ascending order, with the final value being greater than
-#'                          or equal to the maximum observed time.
+#' @param breaks            a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+#'                          must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+#'                          time. All boundaries must be finite except the last, which may be `Inf`.
 #' @param beta.mean         a scalar or a vector whose dimension is equal to the number of regression coefficients giving
 #'                          the mean parameters for the initial prior on regression coefficients. If a scalar is provided,
 #'                          `beta.mean` will be a vector of repeated elements of the given scalar. Defaults to a vector of 0s.

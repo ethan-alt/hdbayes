@@ -1,6 +1,19 @@
 # hdbayes 0.2.0.9000
 
+## Enhancements
+
+* Added validation checks for interval boundaries and survival times in PWE and CurePWE models.
+
+* Improved numerical stability of CurePWE likelihood calculations and the log-sum-exp helper.
+
 ## Bug Fixes
+
+* Fixed dimension-mismatch errors when passing length-one vectors to Stan.
+
+*  Fixed dimension handling in model fitting and marginal likelihood calculations for intercept-only GLMs and survival 
+models without covariates.
+
+* Fixed handling of zero borrowing weights in power prior and stratified power prior models.
 
 * Fixed unnecessary generation of pointwise log-likelihoods in `glm.logml.map()` and `glm.logml.pp()` when fitting only 
 historical data.

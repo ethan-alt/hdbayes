@@ -25,9 +25,9 @@
 #' @param data.list         a list of `data.frame`s. The first element in the list is the current data, and the rest
 #'                          are the historical data sets. For fitting CurePWE models, all historical data sets will be
 #'                          stacked into one historical data set.
-#' @param breaks            a numeric vector specifying the time points that define the boundaries of the piecewise
-#'                          intervals. The values should be in ascending order, with the final value being greater than
-#'                          or equal to the maximum observed time.
+#' @param breaks            a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+#'                          must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+#'                          time. All boundaries must be finite except the last, which may be `Inf`.
 #' @param a0                a scalar between 0 and 1 giving the (fixed) power prior parameter for the historical data.
 #' @param beta.mean         a scalar or a vector whose dimension is equal to the number of regression coefficients giving
 #'                          the mean parameters for the initial prior on regression coefficients. If a scalar is provided,

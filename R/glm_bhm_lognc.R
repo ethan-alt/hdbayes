@@ -86,7 +86,7 @@ glm.bhm.lognc = function(
     ## prior on beta_raw (equivalent to prior on beta)
     prior_lp   = prior_lp + sum( dnorm(beta_raw, mean = 0, sd = 1, log = T) )
     beta_raw   = matrix(beta_raw, nrow = p, ncol = K)
-    beta       = apply(beta_raw, 2, function(c){ as.numeric(beta_mean + beta_sd * c) })
+    beta       = as.numeric(beta_mean) + as.numeric(beta_sd) * beta_raw
     dist       = data$dist
     link       = data$link
     dispersion = rep(1.0, K)
@@ -105,7 +105,7 @@ glm.bhm.lognc = function(
         start.idx = data$start_idx[k]
         end.idx   = data$end_idx[k]
         y         = data$y[ start.idx:end.idx ]
-        X         = data$X[ start.idx:end.idx, ]
+        X         = data$X[ start.idx:end.idx, , drop = FALSE]
         offs      = data$offs[ start.idx:end.idx ]
         glm_lp(y, beta[, k], X, dist, link, offs, dispersion[k])
       })

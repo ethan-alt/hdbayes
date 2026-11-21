@@ -126,16 +126,16 @@ glm.npp.lognc = function(
   standat = list(
     'n0'          = n0,
     'p'           = p,
-    'y0'          = y0,
+    'y0'          = as.array(y0),
     'X0'          = X0,
-    'beta_mean'   = beta.mean,
-    'beta_sd'     = beta.sd,
+    'beta_mean'   = as.array(beta.mean),
+    'beta_sd'     = as.array(beta.sd),
     'disp_mean'   = disp.mean,
     'disp_sd'     = disp.sd,
     'a0'          = a0,
     'dist'        = dist,
     'link'        = link,
-    'offs0'       = offset0
+    'offs0'       = as.array(offset0)
   )
 
   glm_npp_prior = instantiate::stan_package_model(
@@ -165,7 +165,12 @@ glm.npp.lognc = function(
       prior_lp   = prior_lp +
         dnorm(dispersion, mean = data$disp_mean, sd = data$disp_sd, log = T) - data$lognc_disp
     }
-    hist_lp = glm_lp(data$y0, beta, data$X0, dist, link, data$offs0, dispersion)
+
+    hist_lp = 0
+    if ( data$a0 > 0 ) {
+      hist_lp = glm_lp(data$y0, beta, data$X0, dist, link, data$offs0, dispersion)
+    }
+
     return(data$a0 * hist_lp + prior_lp)
   }
 

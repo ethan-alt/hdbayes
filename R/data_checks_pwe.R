@@ -6,9 +6,9 @@
 #' @param data.list         a list of `data.frame`s. The first element in the list is the current data, and the rest
 #'                          are the historical data sets. For fitting piecewise exponential (PWE) models, all
 #'                          historical data sets will be stacked into one historical data set.
-#' @param breaks            a numeric vector specifying the time points that define the boundaries of the piecewise
-#'                          intervals. The values should be in ascending order, with the final value being greater
-#'                          than or equal to the maximum observed time.
+#' @param breaks            a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+#'                          must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+#'                          time. All boundaries must be finite except the last, which may be `Inf`.
 #' @param strata.list       a list of vectors specifying the stratum ID for each observation in the corresponding data set
 #'                          in `data.list`. The first element in the list corresponds to the current data, and the rest
 #'                          correspond to the historical data sets. Each vector should have the same length as the number
@@ -35,11 +35,38 @@ data.checks.pwe = function(
     if ( !( all( varnames %in% names(data.list[[i]]) ) ) )
       stop("formula contains terms not in element ", i, " in data.list")
   }
-  if( !is.numeric(breaks) ){
+
+  if( !is.numeric(breaks) || length(dim(breaks)) > 1 ){
     stop('breaks must be a vector of numeric values')
-    if( any( order(breaks) != 1:length(breaks) ) ){
-      breaks = breaks[order(breaks)] # breaks should be in ascending order
-    }
+  }
+  if( length(breaks) < 2 ){
+    stop("breaks must contain at least two boundaries")
+  }
+  if( anyNA(breaks) ){
+    stop("breaks must not contain missing values")
+  }
+  if( any(!is.finite(breaks[-length(breaks)])) ){
+    stop("Only the final break may be Inf")
+  }
+  if( any(diff(breaks) <= 0) ){
+    stop("breaks must be strictly increasing")
+  }
+  if( breaks[1] != 0 ){
+    stop("The first break must be 0")
+  }
+
+  ## check that the intervals cover all survival times
+  last_break = breaks[length(breaks)]
+  time.name  = varnames[1]
+
+  for (i in seq_along(data.list)) {
+    times = data.list[[i]][[time.name]]
+
+    if( !is.numeric(times) || any(!is.finite(times)) || any(times < 0) )
+      stop("Survival times in element ", i, " must be finite, nonnegative numeric values")
+
+    if( any(times > last_break) )
+      stop("The final break must be at least the maximum observed time ", "in element ", i)
   }
 
   if( is.stratified.pp ){

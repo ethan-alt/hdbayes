@@ -64,7 +64,6 @@ parameters {
   vector<lower=0>[p]    beta_sd;
 }
 transformed parameters{
-  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
   vector[p] beta0 = beta_mean + beta_sd .* beta0_raw;  // regression coefficients for historical data model
 }
 model {
@@ -89,11 +88,12 @@ model {
 
   // historical data likelihood
   for ( i in 1:n0 ){
-    target += log_mix(
-      p_cured0,
-      logcens0[i],
-      pwe_lpdf(y0[i] | eta0[i], lambda0, log_lambda0, breaks, intindx0[i], death_ind0[i], cumblhaz0)
+    target += log_sum_exp(
+      log_inv_logit(logit_p_cured0) + logcens0[i],
+      log1m_inv_logit(logit_p_cured0) + pwe_lpdf(y0[i] | eta0[i], lambda0, log_lambda0, breaks, intindx0[i], death_ind0[i], cumblhaz0)
     );
   }
 }
-
+generated quantities{
+  real<lower=0,upper=1> p_cured0 = inv_logit(logit_p_cured0); // proportion of cured individuals for historical data model
+}

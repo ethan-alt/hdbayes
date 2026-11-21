@@ -72,9 +72,6 @@ parameters {
   matrix<lower=0>[J,K]  lambdaMat;        // JxK matrix of hazards for each interval
   matrix[p,K]           betaMat;          // pxK matrix of regression coefficients; p = number of covars, K = number of strata
 }
-transformed parameters{
-  vector<lower=0,upper=1>[K] p_curedVec = inv_logit(logit_p_curedVec); // Kx1 vector of proportions of cured individuals
-}
 model {
   matrix[n1,K]  etaMat        = X1 * betaMat;
   matrix[n0,K]  eta0Mat       = X0 * betaMat;
@@ -96,23 +93,27 @@ model {
 
   // power prior
   for ( i in 1:n0 ){
-    target += a0s[ stratumID0[i] ] * log_mix(
-      p_curedVec[ stratumID0[i] ],
-      logcens0[i],
-      pwe_lpdf(y0[i] | eta0Mat[i, stratumID0[i]], lambdaMat[, stratumID0[i]], log_lambdaMat[, stratumID0[i]], breaks, intindx0[i], death_ind0[i], cumblhazMat[, stratumID0[i]])
-    );
+    int k = stratumID0[i];
+
+    if (a0s[k] > 0) {
+      target += a0s[k] * log_sum_exp(
+        log_inv_logit(logit_p_curedVec[k]) + logcens0[i],
+        log1m_inv_logit(logit_p_curedVec[k]) + pwe_lpdf(y0[i] | eta0Mat[i, k], lambdaMat[, k], log_lambdaMat[, k], breaks, intindx0[i], death_ind0[i], cumblhazMat[, k])
+      );
+    }
   }
 
   // current data likelihood
   for ( i in 1:n1 ){
-    target += log_mix(
-      p_curedVec[ stratumID[i] ],
-      logcens[i],
-      pwe_lpdf(y1[i] | etaMat[i, stratumID[i]], lambdaMat[, stratumID[i]], log_lambdaMat[, stratumID[i]], breaks, intindx[i], death_ind[i], cumblhazMat[, stratumID[i]])
+    target += log_sum_exp(
+      log_inv_logit(logit_p_curedVec[stratumID[i]]) + logcens[i],
+      log1m_inv_logit(logit_p_curedVec[stratumID[i]]) + pwe_lpdf(y1[i] | etaMat[i, stratumID[i]], lambdaMat[, stratumID[i]], log_lambdaMat[, stratumID[i]], breaks, intindx[i], death_ind[i], cumblhazMat[, stratumID[i]])
     );
   }
 }
 generated quantities{
+  vector<lower=0,upper=1>[K] p_curedVec = inv_logit(logit_p_curedVec); // Kx1 vector of proportions of cured individuals
+
   vector[(get_loglik == 1) ? n1 : 0] log_lik; //to generate log likelihood matrices
   matrix[n1,K]  etaMat        = X1 * betaMat;
   matrix[J,K]   log_lambdaMat = log(lambdaMat);
@@ -125,10 +126,9 @@ generated quantities{
 
   if ( get_loglik == 1 ) {
     for( i in 1:n1 ){
-      log_lik[i] = log_mix(
-        p_curedVec[ stratumID[i] ],
-        logcens[i],
-        pwe_lpdf(y1[i] | etaMat[i, stratumID[i]], lambdaMat[, stratumID[i]], log_lambdaMat[, stratumID[i]], breaks, intindx[i], death_ind[i], cumblhazMat[, stratumID[i]])
+      log_lik[i] = log_sum_exp(
+        log_inv_logit(logit_p_curedVec[stratumID[i]]) + logcens[i],
+        log1m_inv_logit(logit_p_curedVec[stratumID[i]]) + pwe_lpdf(y1[i] | etaMat[i, stratumID[i]], lambdaMat[, stratumID[i]], log_lambdaMat[, stratumID[i]], breaks, intindx[i], death_ind[i], cumblhazMat[, stratumID[i]])
       );
     }
   }

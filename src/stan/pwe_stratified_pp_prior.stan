@@ -69,8 +69,12 @@ model {
   }
 
   // power prior
-  for ( i in 1:n0 )
-    target += a0s[ stratumID0[i] ] * pwe_lpdf(y0[i] | eta0Mat[i, stratumID0[i]], lambdaMat[, stratumID0[i]],
-      log_lambdaMat[, stratumID0[i]], breaks, intindx0[i], death_ind0[i], cumblhazMat[, stratumID0[i]]);
+  for ( i in 1:n0 ) {
+    int k = stratumID0[i];
+
+    if (a0s[k] > 0) {
+      target += a0s[k] * pwe_lpdf(y0[i] | eta0Mat[i, k], lambdaMat[, k], log_lambdaMat[, k], breaks, intindx0[i], death_ind0[i], cumblhazMat[, k]);
+    }
+  }
 }
 

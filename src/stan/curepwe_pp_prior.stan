@@ -60,9 +60,6 @@ parameters {
   vector<lower=0>[J]    lambda;        // the J hazards for each interval
   vector[p]             beta;          // regression coefficients
 }
-transformed parameters{
-  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
-}
 model {
   vector[n0]  eta0       = X0 * beta;
   vector[J]   log_lambda = log(lambda);
@@ -81,12 +78,15 @@ model {
   target += normal_lpdf(beta | beta_mean, beta_sd);
 
   // power prior
-  for ( i in 1:n0 ){
-    target += a0 * log_mix(
-      p_cured,
-      logcens0[i],
-      pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
-    );
+  if (a0 > 0) {
+    for (i in 1:n0) {
+      target += a0 * log_sum_exp(
+        log_inv_logit(logit_p_cured) + logcens0[i],
+        log1m_inv_logit(logit_p_cured) + pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz)
+      );
+    }
   }
 }
-
+generated quantities{
+  real<lower=0,upper=1> p_cured = inv_logit(logit_p_cured); // proportion of cured individuals
+}

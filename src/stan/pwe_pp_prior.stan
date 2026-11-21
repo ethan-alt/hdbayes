@@ -67,7 +67,10 @@ model {
   target += normal_lpdf(beta | beta_mean, beta_sd);
 
   // power prior
-  for ( i in 1:n0 )
-    target += a0 * pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz);
+  if (a0 > 0) {
+    for ( i in 1:n0 ) {
+      target += a0 * pwe_lpdf(y0[i] | eta0[i], lambda, log_lambda, breaks, intindx0[i], death_ind0[i], cumblhaz);
+    }
+  }
 }
 

@@ -80,17 +80,17 @@ curepwe.commensurate.lognc = function(
   J        = stan.data$J
 
   if( !is.prior ){
-    oldnames = c(paste0("beta[", 1:p, "]"), paste0("beta0[", 1:p, "]"),
+    oldnames = c(sprintf("beta[%d]", seq_len(p)), sprintf("beta0[%d]", seq_len(p)),
                  paste0("lambda[", 1:J, "]"), paste0("lambda0[", 1:J, "]"))
-    newnames = c(colnames(X0), paste0(colnames(X0), '_hist'),
+    newnames = c(colnames(X0), sprintf("%s_hist", colnames(X0)),
                  paste0("basehaz[", 1:J, "]"), paste0("basehaz_hist[", 1:J, "]"))
     colnames(d)[colnames(d) %in% newnames] = oldnames
     oldnames = c(oldnames, "logit_p_cured", "logit_p_cured0")
   }else{
-    oldnames = c(paste0("beta[", 1:p, "]"), paste0("beta0[", 1:p, "]"),
+    oldnames = c(sprintf("beta[%d]", seq_len(p)), sprintf("beta0[%d]", seq_len(p)),
                  paste0("lambda0[", 1:J, "]"), "logit_p_cured0")
   }
-  oldnames = c(oldnames, paste0("comm_prec[", 1:p,"]"))
+  oldnames = c(oldnames, sprintf("comm_prec[%d]", seq_len(p)))
   d = d[, oldnames, drop=F]
 
   ## compute log normalizing constants for half-normal priors
@@ -102,10 +102,10 @@ curepwe.commensurate.lognc = function(
   ## estimate log normalizing constant
   log_density = function(pars, data){
     p          = data$p
-    beta       = as.numeric( pars[paste0("beta[", 1:p,"]")] )
-    beta0      = as.numeric( pars[paste0("beta0[", 1:p,"]")] )
+    beta       = as.numeric( pars[sprintf("beta[%d]", seq_len(p))] )
+    beta0      = as.numeric( pars[sprintf("beta0[%d]", seq_len(p))] )
     lambda0    = as.numeric( pars[paste0("lambda0[", 1:data$J,"]")] )
-    comm_prec  = as.numeric( pars[paste0("comm_prec[", 1:p,"]")] )
+    comm_prec  = as.numeric( pars[sprintf("comm_prec[%d]", seq_len(p))] )
     comm_sd    = 1/sqrt(comm_prec)
 
     logit_p_cured0 = as.numeric( pars[["logit_p_cured0"]] )
@@ -121,12 +121,12 @@ curepwe.commensurate.lognc = function(
       dnorm(logit_p_cured0, mean = data$logit_p_cured_mean, sd = data$logit_p_cured_sd, log = T)
 
     ## spike and slab prior on commensurability
-    prior_lp   = prior_lp + sum( sapply(1:p, function(i){
+    prior_lp   = prior_lp + sum( vapply(seq_len(p), function(i){
       p_spike    = data$p_spike
       spike_lp   = dnorm(comm_prec[i], mean = data$mu_spike, sd = data$sigma_spike, log = T) - data$lognc_spike
       slab_lp    = dnorm(comm_prec[i], mean = data$mu_slab, sd = data$sigma_slab, log = T) - data$lognc_slab
       log_sum_exp( c( log(p_spike) + spike_lp, log1p(-p_spike) + slab_lp ) )
-    }) )
+    }, numeric(1)) )
 
     eta0       = data$X0 %*% beta0
     contribs0  = cbind(log_p_cured0 + log(1 - data$death_ind0),

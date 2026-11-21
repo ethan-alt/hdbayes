@@ -37,9 +37,9 @@ correspond to the historical data sets. Each vector should have the same length 
 of rows in the respective data set in \code{data.list}, with values representing stratum labels
 as positive integers (e.g., 1, 2, 3, ...).}
 
-\item{breaks}{a numeric vector specifying the time points that define the boundaries of the piecewise
-intervals. The values should be in ascending order, with the final value being greater than
-or equal to the maximum observed time.}
+\item{breaks}{a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+time. All boundaries must be finite except the last, which may be \code{Inf}.}
 
 \item{a0.strata}{A scalar or a vector of fixed power prior parameters (\eqn{a_0}'s) for each stratum, with values
 between 0 and 1. If a scalar is provided, it will be replicated for all strata. If a vector is

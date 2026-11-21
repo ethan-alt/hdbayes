@@ -132,14 +132,17 @@ aft.leap.lognc = function(
     y0_obs      = data$y0_obs
     y0_cen      = data$y0_cen
     dist        = data$dist
-    data_lp     = sum ( sapply(1:data$n0_obs, function(i){
-      aft_model_obs_mixture_lp(y0_obs[i], Eta0_obs[i, ], scaleVec, log_probs, dist)
-    }) )
-    data_lp     = data_lp + sum(
-      sapply(1:data$n0_cen, function(i){
-        aft_model_cen_mixture_lp(y0_cen[i], Eta0_cen[i, ], scaleVec, log_probs, dist)
-      })
-    )
+
+    data_lp     = sum(vapply(seq_len(data$n0_obs), function(i) {
+      aft_model_obs_mixture_lp(
+        y0_obs[i], Eta0_obs[i, ], scaleVec, log_probs, dist
+      )
+    }, numeric(1)))
+    data_lp     = data_lp + sum(vapply(seq_len(data$n0_cen), function(i) {
+      aft_model_cen_mixture_lp(
+        y0_cen[i], Eta0_cen[i, ], scaleVec, log_probs, dist
+      )
+    }, numeric(1)))
 
     if( !data$is_prior ){
       eta_obs = data$X_obs %*% betaMat[, 1]

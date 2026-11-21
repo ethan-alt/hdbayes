@@ -16,9 +16,9 @@
 #'                          function, where event is a binary indicator for event (0 = no event, 1 = event has occurred).
 #'                          The type of censoring is assumed to be right-censoring.
 #' @param histdata          a `data.frame` giving the historical data.
-#' @param breaks            a numeric vector specifying the time points that define the boundaries of the piecewise
-#'                          intervals. The values should be in ascending order, with the final value being greater than
-#'                          or equal to the maximum observed time.
+#' @param breaks            a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+#'                          must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+#'                          time. All boundaries must be finite except the last, which may be `Inf`.
 #' @param a0                a scalar between 0 and 1 giving the (fixed) power prior parameter for the historical data.
 #' @param beta.mean         a scalar or a vector whose dimension is equal to the number of regression coefficients giving
 #'                          the mean parameters for the initial prior on regression coefficients. If a scalar is provided,
@@ -164,16 +164,16 @@ curepwe.npp.lognc = function(
     'n0'                 = nrow(X0),
     'J'                  = J,
     'p'                  = p,
-    'y0'                 = y0,
+    'y0'                 = as.array(y0),
     'X0'                 = X0,
-    'intindx0'           = intindx0,
-    'death_ind0'         = eventind0,
-    'breaks'             = breaks,
+    'intindx0'           = as.array(intindx0),
+    'death_ind0'         = as.array(eventind0),
+    'breaks'             = as.array(breaks),
     'a0'                 = a0,
-    'beta_mean'          = beta.mean,
-    'beta_sd'            = beta.sd,
-    'hazard_mean'        = base.hazard.mean,
-    'hazard_sd'          = base.hazard.sd,
+    'beta_mean'          = as.array(beta.mean),
+    'beta_sd'            = as.array(beta.sd),
+    'hazard_mean'        = as.array(base.hazard.mean),
+    'hazard_sd'          = as.array(base.hazard.sd),
     'logit_p_cured_mean' = logit.pcured.mean,
     'logit_p_cured_sd'   = logit.pcured.sd
   )

@@ -33,9 +33,9 @@ censoring is assumed to be right-censoring.}
 are the historical data sets. For fitting piecewise exponential (PWE) models, all historical
 data sets will be stacked into one historical data set.}
 
-\item{breaks}{a numeric vector specifying the time points that define the boundaries of the piecewise
-intervals. The values should be in ascending order, with the final value being greater than
-or equal to the maximum observed time.}
+\item{breaks}{a strictly increasing numeric vector specifying the boundaries of the piecewise intervals. It
+must contain at least two values, starting at 0 and ending at or beyond the maximum observed
+time. All boundaries must be finite except the last, which may be \code{Inf}.}
 
 \item{K}{the desired number of classes to identify. Defaults to 2.}
 

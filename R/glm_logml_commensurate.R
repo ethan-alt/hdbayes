@@ -141,7 +141,7 @@ glm.logml.commensurate = function(
       ## historical data likelihood
       prior_lp    = prior_lp + sum( sapply(2:K, function(k){
         y         = data$y[ start.idx[k]:end.idx[k] ]
-        X         = data$X[ start.idx[k]:end.idx[k], ]
+        X         = data$X[ start.idx[k]:end.idx[k], , drop = FALSE]
         offs      = data$offs[ start.idx[k]:end.idx[k] ]
         glm_lp(y, beta0, X, dist, link, offs, dispersion[k])
       }) )
@@ -149,12 +149,12 @@ glm.logml.commensurate = function(
       ## historical data likelihood
       prior_lp    = prior_lp +
         glm_lp(data$y[ start.idx[2]:N ], beta0,
-               data$X[ start.idx[2]:N, ], dist, link,
+               data$X[ start.idx[2]:N, , drop = FALSE], dist, link,
                data$offs[ start.idx[2]:N ], 1.0)
     }
     ## current data likelihood
     y         = data$y[ start.idx[1]:end.idx[1] ]
-    X         = data$X[ start.idx[1]:end.idx[1], ]
+    X         = data$X[ start.idx[1]:end.idx[1], , drop = FALSE]
     offs      = data$offs[ start.idx[1]:end.idx[1] ]
     data_lp   = glm_lp(y, beta, X, dist, link, offs, dispersion[1])
     return(data_lp + prior_lp)
@@ -189,13 +189,13 @@ glm.logml.commensurate = function(
   hist.stan.data$K         = K - 1
   n                        = stan.data$end_idx[1] ## current data sample size
   hist.stan.data$N         = stan.data$N - n
-  hist.stan.data$start_idx = stan.data$start_idx[-1] - n
-  hist.stan.data$end_idx   = stan.data$end_idx[-1] - n
-  hist.stan.data$y         = stan.data$y[-(1:n)]
-  hist.stan.data$X         = stan.data$X[-(1:n), ]
-  hist.stan.data$disp_mean = stan.data$disp_mean[-1]
-  hist.stan.data$disp_sd   = stan.data$disp_sd[-1]
-  hist.stan.data$offs      = stan.data$offs[-(1:n)]
+  hist.stan.data$start_idx = as.array(stan.data$start_idx[-1] - n)
+  hist.stan.data$end_idx   = as.array(stan.data$end_idx[-1] - n)
+  hist.stan.data$y         = as.array(stan.data$y[-(1:n)])
+  hist.stan.data$X         = stan.data$X[-(1:n), , drop = FALSE]
+  hist.stan.data$disp_mean = as.array(stan.data$disp_mean[-1])
+  hist.stan.data$disp_sd   = as.array(stan.data$disp_sd[-1])
+  hist.stan.data$offs      = as.array(stan.data$offs[-(1:n)])
 
   ## sample from CP using historical data sets
   glm_commensurate_prior = instantiate::stan_package_model(

@@ -105,7 +105,7 @@ glm.commensurate.lognc = function(
         start.idx = data$start_idx[k]
         end.idx   = data$end_idx[k]
         y         = data$y[ start.idx:end.idx ]
-        X         = data$X[ start.idx:end.idx, ]
+        X         = data$X[ start.idx:end.idx, , drop = FALSE]
         offs      = data$offs[ start.idx:end.idx ]
         glm_lp(y, beta0, X, dist, link, offs, dispersion[k])
       }) )

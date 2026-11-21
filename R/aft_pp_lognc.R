@@ -85,14 +85,18 @@ aft.pp.lognc = function(
     prior_lp   = sum( dnorm(beta, mean = data$beta_mean, sd = data$beta_sd, log = T) ) +
       dnorm(scale, mean = data$scale_mean, sd = data$scale_sd, log = T) - data$scale_prior_lognc
 
-    eta0_obs = data$X0_obs %*% beta
-    eta0_cen = data$X0_cen %*% beta
-    data_lp  = data$a0 * sum( aft_model_lp(data$y0_obs, data$y0_cen, eta0_obs, eta0_cen, scale, data$dist) )
+    data_lp  = 0
+
+    if( data$a0 > 0 ){
+      eta0_obs = data$X0_obs %*% beta
+      eta0_cen = data$X0_cen %*% beta
+      data_lp  = data$a0 * aft_model_lp(data$y0_obs, data$y0_cen, eta0_obs, eta0_cen, scale, data$dist)
+    }
 
     if( !data$is_prior ){
       eta_obs = data$X_obs %*% beta
       eta_cen = data$X_cen %*% beta
-      data_lp = data_lp + sum( aft_model_lp(data$y_obs, data$y_cen, eta_obs, eta_cen, scale, data$dist) )
+      data_lp = data_lp + aft_model_lp(data$y_obs, data$y_cen, eta_obs, eta_cen, scale, data$dist)
     }
     return(data_lp + prior_lp)
   }

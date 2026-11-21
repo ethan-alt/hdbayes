@@ -183,17 +183,24 @@ model {
   target+= normal_lpdf(beta | mean_beta, sd_beta); // initial prior beta ~ N(mu0, sd0)
   if ( dist <= 2 ) {
     for ( k in 1:K ) {
-      target += a0_vals[k] * glm_lp(y[ start_idx[k]:end_idx[k] ],
-      beta, 1.0, X[ start_idx[k]:end_idx[k], ], dist, link,
-      offs[ start_idx[k]:end_idx[k] ]); // current data likelihood and power prior
+      if (a0_vals[k] > 0) {
+        target += a0_vals[k] * glm_lp(
+          y[ start_idx[k]:end_idx[k] ], beta, 1.0, X[ start_idx[k]:end_idx[k], ], dist, link,
+          offs[ start_idx[k]:end_idx[k] ]
+        ); // current data likelihood and power prior
+      }
     }
-  }
-  else {
+  } else {
     target += normal_lpdf(dispersion | disp_mean, disp_sd) - lognc_disp;  // half-normal prior for dispersion
+
     for ( k in 1:K ) {
-      target += a0_vals[k] * glm_lp(y[ start_idx[k]:end_idx[k] ],
-      beta, dispersion[1], X[ start_idx[k]:end_idx[k], ], dist, link,
-      offs[ start_idx[k]:end_idx[k] ]);  // current data likelihood and power prior
+      if (a0_vals[k] > 0) {
+        target += a0_vals[k] * glm_lp(
+          y[ start_idx[k]:end_idx[k] ], beta, dispersion[1],
+          X[ start_idx[k]:end_idx[k], ], dist, link,
+          offs[ start_idx[k]:end_idx[k] ]
+        );  // current data likelihood and power prior
+      }
     }
   }
 }
