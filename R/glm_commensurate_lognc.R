@@ -66,7 +66,7 @@ glm.commensurate.lognc = function(
     oldnames = c(oldnames, paste0( 'dispersion[', 1:K, ']' ))
   }
   d = suppressWarnings(
-    as.matrix(post.samples[, oldnames, drop=F])
+    unclass(as.matrix(post.samples[, oldnames, drop=F]))
   )
 
   ## compute log normalizing constants for half-normal priors

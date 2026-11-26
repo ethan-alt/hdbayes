@@ -76,7 +76,7 @@ aft.bhm.lognc = function(
   }
 
   d    = suppressWarnings(
-    as.matrix( post.samples[, oldnames, drop=F] )
+    unclass(as.matrix( post.samples[, oldnames, drop=F] ))
   )
 
   ## compute log normalizing constants for half-normal priors

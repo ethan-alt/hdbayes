@@ -88,7 +88,7 @@ glm.logml.commensurate = function(
     stop("data.list should include at least one historical data set")
   }
 
-  d        = as.matrix(post.samples)
+  d        = unclass(as.matrix(post.samples))
   ## rename parameters
   p        = stan.data$p
   X        = stan.data$X

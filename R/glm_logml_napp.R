@@ -56,7 +56,7 @@ glm.logml.napp = function(
 ) {
   ## get Stan data for NAPP
   stan.data = attr(post.samples, 'data')
-  d         = as.matrix(post.samples)
+  d         = unclass(as.matrix(post.samples))
 
   ## rename parameters
   p        = stan.data$p

@@ -174,7 +174,7 @@ glm.npp.lognc = function(
     return(data$a0 * hist_lp + prior_lp)
   }
 
-  post_samples = as.matrix(d[, -1, drop=F])
+  post_samples = unclass(d[, -1, drop=F])
   lb           = rep(-Inf, p)
   ub           = rep(Inf, p)
   if( dist > 2 ) {

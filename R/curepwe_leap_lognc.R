@@ -90,7 +90,7 @@ curepwe.leap.lognc = function(
     oldnames = c(oldnames, paste0("delta_raw[", 1:(K-2), "]"))
   }
   d = suppressWarnings(
-    as.matrix(post.samples[, oldnames, drop=F])
+    unclass(as.matrix(post.samples[, oldnames, drop=F]))
   )
 
   ## compute log normalizing constants (lognc) for half-normal prior on baseline hazards

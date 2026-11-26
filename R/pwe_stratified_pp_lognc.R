@@ -74,7 +74,7 @@ pwe.stratified.pp.lognc = function(
     bridge.args       = NULL
 ) {
   stan.data = attr(post.samples, 'data')
-  d         = as.matrix(post.samples)
+  d         = unclass(as.matrix(post.samples))
   ## rename parameters
   p         = stan.data$p
   X0        = stan.data$X0

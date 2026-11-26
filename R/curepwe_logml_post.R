@@ -63,7 +63,7 @@ curepwe.logml.post = function(
     bridge.args       = NULL
 ) {
   stan.data = attr(post.samples, 'data')
-  d         = as.matrix(post.samples)
+  d         = unclass(as.matrix(post.samples))
   ## rename parameters
   p         = stan.data$p
   X1        = stan.data$X1

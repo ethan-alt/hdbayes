@@ -87,7 +87,7 @@ glm.logml.npp = function(
     bridge.args       = NULL
 ) {
   stan.data = attr(post.samples, 'data')
-  d         = as.matrix(post.samples)
+  d         = unclass(as.matrix(post.samples))
   ## rename parameters
   p         = stan.data$p
   X         = stan.data$X
