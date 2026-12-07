@@ -115,7 +115,11 @@ rename.params = function(
     fit, oldnames, newnames
 ) {
   pars = fit$metadata()$model_params
-  pars = c(pars[1], oldnames, (pars[!pars %in% oldnames])[-1])
+  pars = c(
+    intersect("lp__", pars),
+    oldnames,
+    setdiff(pars, c("lp__", oldnames))
+  )
   d    = fit$draws(format = 'draws_df', variables = pars)
   posterior::variables(d)[posterior::variables(d) %in% oldnames] = newnames
   return(d)
