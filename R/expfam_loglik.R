@@ -154,7 +154,8 @@ glm_lp = function(y, beta, X, dist, link, offs, phi) {
 #' @param shape2 second shape parameter for Beta distribution
 #' @noRd
 logit_beta_lp = function(x, shape1, shape2){
-  -lbeta(shape1, shape2) - shape2 * x - (shape1 + shape2) * log1p( exp(-x) )
+  # log1p_exp() is defined in mixture_loglik.R
+  -lbeta(shape1, shape2) - shape2 * x - (shape1 + shape2) * log1p_exp(-x)
 }
 
 #' find index `j` such that `x[j]` is closest to `x0` without going over. Uses binary search algorithm
