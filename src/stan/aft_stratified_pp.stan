@@ -43,6 +43,8 @@ data {
   int<lower=0>                         n;               // total number of observations in current data
   int<lower=0>                         n_obs;           // number of uncensored observations in current data
   int<lower=0>                         n_cen;           // number of censored observations in current data
+  array[n_obs] int<lower=1, upper=n> idx_obs;  // original row indices of uncensored current observations
+  array[n_cen] int<lower=1, upper=n> idx_cen;  // original row indices of censored current observations
   int<lower=0>                         n0_obs;          // number of uncensored observations in historical data
   int<lower=0>                         n0_cen;          // number of censored observations in historical data
   int<lower=0>                         p;               // number of regression coefficients (including intercept)
@@ -117,11 +119,15 @@ generated quantities{
   matrix[n_cen, K]                  Eta_cen = X_cen * betaMat; // linear predictors for current data censored
 
   if ( get_loglik == 1 ) {
-    for( i in 1:n_obs ){
-      log_lik[i] = aft_model_obs_lpdf(y_obs[i] | Eta_obs[i, stratumID_obs[i]], scaleVec[stratumID_obs[i]], dist);
+    if ( n_obs > 0 ) {
+      for( i in 1:n_obs ){
+        log_lik[idx_obs[i]] = aft_model_obs_lpdf(y_obs[i] | Eta_obs[i, stratumID_obs[i]], scaleVec[stratumID_obs[i]], dist);
+      }
     }
-    for( i in (n_obs+1):n ){
-      log_lik[i] = aft_model_cen_lpdf(y_cen[i-n_obs] | Eta_cen[(i-n_obs), stratumID_cen[(i-n_obs)]], scaleVec[stratumID_cen[(i-n_obs)]], dist);
+    if ( n_cen > 0 ) {
+      for( i in 1:n_cen ){
+        log_lik[idx_cen[i]] = aft_model_cen_lpdf(y_cen[i] | Eta_cen[i, stratumID_cen[i]], scaleVec[stratumID_cen[i]], dist);
+      }
     }
   }
 }

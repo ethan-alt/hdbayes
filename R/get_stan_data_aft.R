@@ -78,6 +78,8 @@ get.aft.stan.data.pp = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(which(eventind == 1)),
+    'idx_cen'         = as.array(which(eventind == 0)),
     'y_obs'           = as.array(y[which(eventind == 1)]),
     'y_cen'           = as.array(y[which(eventind == 0)]),
     'X_obs'           = X[which(eventind == 1), , drop = FALSE],
@@ -128,7 +130,8 @@ get.aft.stan.data.post = function(
     get.loglik  = get.loglik
   )
 
-  standat = standat_pp[c("dist", 'n', 'n_obs', 'n_cen', 'p', 'y_obs', 'y_cen', 'X_obs', 'X_cen',
+  standat = standat_pp[c("dist", 'n', 'n_obs', 'n_cen', 'p', 'idx_obs', 'idx_cen',
+                         'y_obs', 'y_cen', 'X_obs', 'X_cen',
                          'beta_mean', 'beta_sd', 'scale_mean', 'scale_sd', 'get_loglik')]
   return(standat)
 }
@@ -227,6 +230,8 @@ get.aft.stan.data.leap = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(which(eventind == 1)),
+    'idx_cen'         = as.array(which(eventind == 0)),
     'y_obs'           = as.array(y[which(eventind == 1)]),
     'y_cen'           = as.array(y[which(eventind == 0)]),
     'X_obs'           = X[which(eventind == 1), , drop = FALSE],
@@ -336,6 +341,8 @@ get.aft.stan.data.bhm = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(which(eventind == 1)),
+    'idx_cen'         = as.array(which(eventind == 0)),
     'y_obs'           = as.array(y[which(eventind == 1)]),
     'y_cen'           = as.array(y[which(eventind == 0)]),
     'X_obs'           = X[which(eventind == 1), , drop = FALSE],
@@ -447,6 +454,8 @@ get.aft.stan.data.cp = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(which(eventind == 1)),
+    'idx_cen'         = as.array(which(eventind == 0)),
     'y_obs'           = as.array(y[which(eventind == 1)]),
     'y_cen'           = as.array(y[which(eventind == 0)]),
     'X_obs'           = X[which(eventind == 1), , drop = FALSE],
@@ -566,6 +575,8 @@ get.aft.stan.data.npp = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(which(eventind == 1)),
+    'idx_cen'         = as.array(which(eventind == 0)),
     'y_obs'           = as.array(y[which(eventind == 1)]),
     'y_cen'           = as.array(y[which(eventind == 0)]),
     'X_obs'           = X[which(eventind == 1), , drop = FALSE],
@@ -677,6 +688,8 @@ get.aft.stan.data.stratified.pp = function(
     'n0_obs'          = sum(eventind0),
     'n0_cen'          = sum(1 - eventind0),
     'p'               = p,
+    'idx_obs'         = as.array(idx.obs),
+    'idx_cen'         = as.array(idx.cen),
     'y_obs'           = as.array(y[idx.obs]),
     'y_cen'           = as.array(y[idx.cen]),
     'X_obs'           = X[idx.obs, , drop = FALSE],

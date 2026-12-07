@@ -92,6 +92,8 @@ data {
   int<lower=0>               K;                // number of components in mixture
   int<lower=0>               n_obs;            // number of uncensored observations in current data
   int<lower=0>               n_cen;            // number of censored observations in current data
+  array[n_obs] int<lower=1, upper=n> idx_obs;  // original row indices of uncensored current observations
+  array[n_cen] int<lower=1, upper=n> idx_cen;  // original row indices of censored current observations
   int<lower=0>               n0_obs;           // number of uncensored observations in historical data
   int<lower=0>               n0_cen;           // number of censored observations in historical data
   int<lower=0>               p;                // number of regression coefficients (including intercept)
@@ -179,11 +181,15 @@ generated quantities{
   probs[2:K] = (1 - gamma) * delta_raw;
 
   if ( get_loglik == 1 ) {
-    for( i in 1:n_obs ){
-      log_lik[i] = aft_model_obs_lpdf(y_obs[i] | eta_obs[i], scale, dist);
+    if ( n_obs > 0 ) {
+      for( i in 1:n_obs ){
+        log_lik[idx_obs[i]] = aft_model_obs_lpdf(y_obs[i] | eta_obs[i], scale, dist);
+      }
     }
-    for( i in (n_obs+1):n ){
-      log_lik[i] = aft_model_cen_lpdf(y_cen[i-n_obs] | eta_cen[i-n_obs], scale, dist);
+    if ( n_cen > 0 ) {
+      for( i in 1:n_cen ){
+        log_lik[idx_cen[i]] = aft_model_cen_lpdf(y_cen[i] | eta_cen[i], scale, dist);
+      }
     }
   }
 }
