@@ -149,7 +149,8 @@ compute.ensemble.weights = function(
       model_name = models[i]
       parts      = strsplit(model_name, "_")[[1]]
       prefix     = parts[1]
-      suffix     = ifelse(parts[2] == "bhm", "map", parts[2])
+      suffix     = paste(parts[-1], collapse = ".")
+      suffix     = ifelse(suffix == "bhm", "map", suffix)
       func_name  = paste0(prefix, ".logml.", suffix)
 
       if( !exists(func_name, mode = "function") ){
