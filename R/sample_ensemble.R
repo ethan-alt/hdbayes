@@ -91,7 +91,7 @@ sample.ensemble = function(
   }
 
   n                    = nrow(samples.mtx)
-  samples.mtx.permuted = samples.mtx[sample(x = seq_len(n), size = n, replace = F), ]
+  samples.mtx.permuted = samples.mtx[sample(x = seq_len(n), size = n, replace = F), , drop = FALSE]
   wts                  = as.numeric(wts)
 
   ## draw n i.i.d. samples (c0) from categorical distribution with probability being `wts`
